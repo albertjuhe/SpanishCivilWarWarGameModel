@@ -1,0 +1,75 @@
+import json
+
+
+class JsonReaderWarGame:
+
+    def __init__(self):
+        self.play_data = []
+
+    def load(self, fileName):
+        with open(fileName, "r", encoding="utf-8") as f:
+            datos = [json.loads(linea) for linea in f if linea.strip()]
+
+        self.play_data.append(PlayData(datos[0], datos[1:]))
+
+        return self.play_data
+
+# CABECERA
+# {"tipo": "cabecera", "reto": "R10", "titulo": "Volar el puente", "bando_reto": "REPUBLICAN",
+#  "ganador": "NATIONALIST", "terminada": true, "rondas_jugadas": 5, "pasos": 23, "semilla": 10001,
+#  "origen": "bot", "radio": 5, "hexagonos": 91, "centro": [-3, 19], "celdas_qr": [...91],
+#  "vocabulario_ficha": [...14], "vocabulario_terreno": [...6],
+#  "estatico": {"id_terreno": [...91], "coords_qr": [...91], "rios_borde": [...91],
+#               "carreteras_borde": [...91], "produccion_hex": [...91]}}
+# LINEA
+# {"tipo": "paso", "paso": 2, "faccion": "REPUBLICAN", "lado": "reto", "jugador": "ia", "fase": "MOVIMIENTO",
+# "global":  {"ronda": 1, "rondas_restantes": 4, "pp_propios": 8, "ciudades_propias": 5, ...},
+# "estado":  {"bando_hex": [...91], "flags_hex": [...91], "meta_hex": [...91], "zoc_enemiga": [...91],
+# "suministro_hex": [...91], "puentes": [[45,1], ...],
+# "fichas": [{"hex": 45, "hueco": 0, "id": 2, "fuerza": 2, "movimiento": 3, "bando": 1, ...}, ...]},
+# "legales": [{"unidad": 0, "ficha": 3, "origen": 66, "puente": [57, 67], "mover": []}, ...],
+# "jugada":  {"tipo": "PUENTE", "unidad": 0, "ficha": 3, "origen": 66, "destino": 67},
+# "efecto":  {"resultado": "VOLAR"},
+# "resultado": 0}
+
+class PlayData():
+    """Parte estática (cabecera) + lista de pasos de una partida."""
+
+    def __init__(self, cabecera, pasos):
+        self.coord_qr = cabecera["celdas_qr"]
+        self.coord_qr_norm = cabecera["estatico"]["coords_qr"]
+        self.id_terreno = cabecera["estatico"]["id_terreno"]
+        self.fichas_por_hex = cabecera["fichas_por_hex"]
+        self.hex_count = cabecera["hexagonos"]
+        self.vocab_ficha = cabecera["vocabulario_ficha"]
+        self.id_vacio = self.vocab_ficha.index("Vacío")
+        self.ciudades = cabecera["ciudades_reto"]
+        self.rondas = cabecera["rondas_reto"]
+        self.vocab_terreno = cabecera["vocabulario_terreno"]
+        self.pasos = [Paso(p, self) for p in pasos]
+
+
+class Paso():
+    """Una jugada: estado antes de jugar (X), legales, jugada (y) y resultado."""
+
+    def __init__(self, datos, partida):
+        self.faccion = datos["faccion"]
+        self.global_ = datos["global"]
+        estado = datos["estado"]
+        self.bando_hex = estado["bando_hex"]
+        self.flags_hex = estado["flags_hex"]
+        self.legales = datos["legales"]
+        self.jugada = datos["jugada"]
+        self.efecto = datos["efecto"]
+        self.casillas_objetivo = estado["meta_hex"]
+        self.zoc_enemiga =  estado["zoc_enemiga"]
+        self.suministro_hex = estado["suministro_hex"]
+        self.resultado = datos["resultado"]
+
+        # fichas llegan como lista plana (hex, hueco, id): las pasamos a (hex, huecos)
+        self.ids_ficha = [[partida.id_vacio] * partida.fichas_por_hex
+                          for _ in range(partida.hex_count)]
+        for ficha in estado["fichas"]:
+            self.ids_ficha[ficha["hex"]][ficha["hueco"]] = ficha["id"]
+        self.existe_ficha = [[0.0 if i == partida.id_vacio else 1.0 for i in fila]
+                             for fila in self.ids_ficha]
