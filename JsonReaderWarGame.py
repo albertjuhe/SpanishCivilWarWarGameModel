@@ -67,6 +67,7 @@ class Paso():
         self.zoc_enemiga =  estado["zoc_enemiga"]
         self.suministro_hex = estado["suministro_hex"]
         self.puentes = estado["puentes"]
+        self.fichas = estado["fichas"]
         self.resultado = datos["resultado"]
 
         # fichas llegan como lista plana (hex, hueco, id): las pasamos a (hex, huecos)

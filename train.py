@@ -23,6 +23,8 @@ def main():
     zoc_enemiga = tensorsWarGame.tensorConInformacionBinaria(paso.zoc_enemiga)
 
     t_puentes = tensorsWarGame.tensorPuentesMaps(paso.puentes, dataset[0].direcciones, dataset[0].coord_qr_norm)
+
+    t_fuerza, t_movimiento = tensorsWarGame.tensorFuerza( dataset[0].coord_qr_norm, paso.fichas)
     # End vectores de entrenamiento
 
     print("Definicion de coordenadas normalizadas:",coord_qr.shape)
@@ -33,6 +35,8 @@ def main():
     print("Zona suministros:",zona_suministros.shape)
     print("Zoc enemiga:",zoc_enemiga.shape)
     print("Puentes:",t_puentes.shape)
+    print("Fuerza por casilla:",t_fuerza.shape)
+    print("Movimientos por casilla:",t_movimiento.shape)
 
     # construimos el vector de una tirada
     vector_paso = torch.cat(
@@ -44,7 +48,9 @@ def main():
             elementos_en_cada_casilla,
             zona_suministros,
             zoc_enemiga,
-            t_puentes
+            t_puentes,
+            t_fuerza,
+            t_movimiento
         ],
         dim=1
     )

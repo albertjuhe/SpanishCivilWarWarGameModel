@@ -7,6 +7,11 @@ import torch
 class TensorsWarGame():
 
     def __init__(self, tipo_ficha, tipo_terreno):
+        self.FICHAS_POR_CASILLA = 5
+        self.MAXIMA_FUERZA = 4 * self.FICHAS_POR_CASILLA
+        self.MAXIMA_MOVIMIENTO = 4 * self.FICHAS_POR_CASILLA
+
+
         self.tipo_ficha = tipo_ficha
         self.tipo_terreno = tipo_terreno
         self.embeddingsFichaTerreno = EmbeddingsFichaTerreno(tipo_ficha, tipo_terreno)
@@ -41,6 +46,20 @@ class TensorsWarGame():
             coord, direccion = puente
             t_puentes[coord, direccion] = 1
         return t_puentes
+
+    def tensorFuerza(self, coord_qr_norm, fichas):
+        t_fuerza = torch.zeros((len(coord_qr_norm), 5), dtype=torch.float32)
+        t_movimientos = torch.zeros((len(coord_qr_norm), 5), dtype=torch.float32)
+        for ficha in fichas:
+            t_fuerza[ficha["hex"]][ficha["hueco"]] = ficha["fuerza"]
+            t_movimientos[ficha["hex"]][ficha["hueco"]] = ficha["movimiento"]
+
+        normalize_fuerza = t_fuerza.sum(dim=1) / self.MAXIMA_FUERZA
+        normalize_movimientos = t_movimientos.sum(dim=1) / self.MAXIMA_MOVIMIENTO
+
+        return normalize_fuerza.unsqueeze(-1), normalize_movimientos.unsqueeze(-1)
+
+
 
 
 
