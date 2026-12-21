@@ -46,6 +46,7 @@ class PlayData():
         self.ciudades = cabecera["ciudades_reto"]
         self.rondas = cabecera["rondas_reto"]
         self.vocab_terreno = cabecera["vocabulario_terreno"]
+        self.direcciones = cabecera["direcciones"]
         self.pasos = [Paso(p, self) for p in pasos]
 
 
@@ -62,8 +63,10 @@ class Paso():
         self.jugada = datos["jugada"]
         self.efecto = datos["efecto"]
         self.casillas_objetivo = estado["meta_hex"]
+        # Un hexágono tiene ZOC enemiga si alguno de sus 6 vecinos contiene una unidad terrestre enemiga (no neutral).
         self.zoc_enemiga =  estado["zoc_enemiga"]
         self.suministro_hex = estado["suministro_hex"]
+        self.puentes = estado["puentes"]
         self.resultado = datos["resultado"]
 
         # fichas llegan como lista plana (hex, hueco, id): las pasamos a (hex, huecos)

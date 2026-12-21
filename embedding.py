@@ -32,6 +32,18 @@ class TensorsWarGame():
     def tensorElementosQueHayEnCadaCasilla(self,elementos_que_hay_en_casilla):
         return torch.tensor(elementos_que_hay_en_casilla, dtype=torch.float32)
 
+    def tensorConInformacionBinaria(self, informacion_casilla):
+        return torch.tensor(informacion_casilla, dtype=torch.float32).unsqueeze(-1)
+
+    def tensorPuentesMaps(self, puentes_maps, direcciones, coord_qr_norm):
+        t_puentes = torch.zeros((len(coord_qr_norm), len(direcciones)), dtype=torch.float32)
+        for puente in puentes_maps:
+            coord, direccion = puente
+            t_puentes[coord, direccion] = 1
+        return t_puentes
+
+
+
 
 
 

@@ -17,6 +17,12 @@ def main():
     bando_por_casilla = tensorsWarGame.tensorBandoEnCadaCasilla(paso.bando_hex)
 
     elementos_en_cada_casilla = tensorsWarGame.tensorElementosQueHayEnCadaCasilla(paso.flags_hex)
+
+    zona_suministros = tensorsWarGame.tensorConInformacionBinaria(paso.suministro_hex)
+
+    zoc_enemiga = tensorsWarGame.tensorConInformacionBinaria(paso.zoc_enemiga)
+
+    t_puentes = tensorsWarGame.tensorPuentesMaps(paso.puentes, dataset[0].direcciones, dataset[0].coord_qr_norm)
     # End vectores de entrenamiento
 
     print("Definicion de coordenadas normalizadas:",coord_qr.shape)
@@ -24,14 +30,26 @@ def main():
     print("Fichas en cada casilla 91 casillas, en cada casilla hasta 5 unidades:",resume_ficha_cada_casilla.shape)
     print("Que bando hay en cada casilla (-1,0,1):",bando_por_casilla.shape)
     print("Elementos en cada casilla (ciudad, puente, rio,...):",elementos_en_cada_casilla.shape)
+    print("Zona suministros:",zona_suministros.shape)
+    print("Zoc enemiga:",zoc_enemiga.shape)
+    print("Puentes:",t_puentes.shape)
 
     # construimos el vector de una tirada
-    paso = torch.cat(
-        [coord_qr, v_terreno, resume_ficha_cada_casilla, bando_por_casilla, elementos_en_cada_casilla],
+    vector_paso = torch.cat(
+        [
+            coord_qr,
+            v_terreno,
+            resume_ficha_cada_casilla,
+            bando_por_casilla,
+            elementos_en_cada_casilla,
+            zona_suministros,
+            zoc_enemiga,
+            t_puentes
+        ],
         dim=1
     )
 
-    print("Paso completo:", paso.shape)
+    print("Paso completo:", vector_paso.shape)
 
 if __name__ == "__main__":
     main()
