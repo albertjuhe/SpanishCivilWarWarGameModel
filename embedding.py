@@ -5,18 +5,22 @@ from modeloBatallas import BattleModeloBatalla
 import torch
 import math
 
-class TensorsWarGame():
-
+class TensorsWarGame(nn.Module):
     def __init__(self, tipo_ficha, tipo_terreno):
+        super().__init__()
         self.FICHAS_POR_CASILLA = 5
         self.MAXIMA_FUERZA = 4 * self.FICHAS_POR_CASILLA
         self.MAXIMA_MOVIMIENTO = 4 * self.FICHAS_POR_CASILLA
         self.MAX_PP = 700
         self.FASES = ["REFUERZOS", "MOVIMIENTO", "COMBATE"]
+        self.EMMBEDDING_FICHAS = 16
+        self.EMMBEDDING_TERRENO = 4
 
         self.tipo_ficha = tipo_ficha
         self.tipo_terreno = tipo_terreno
-        self.embeddingsFichaTerreno = EmbeddingsFichaTerreno(tipo_ficha, tipo_terreno)
+        self.emb_terreno = nn.Embedding(num_embeddings=len(self.tipo_terreno), embedding_dim=self.EMMBEDDING_TERRENO)
+        self.emb_tipo_ficha = nn.Embedding(num_embeddings=len(self.tipo_ficha), embedding_dim=self.EMMBEDDING_FICHAS)
+        self.embeddingsFichaTerreno = EmbeddingsFichaTerreno(tipo_ficha, tipo_terreno, self.emb_terreno, self.emb_tipo_ficha)
 
     def tensorCoordNormalize(self,coord_qr):
         coords_raw = torch.tensor(coord_qr, dtype=torch.float32)

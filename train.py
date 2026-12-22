@@ -63,6 +63,7 @@ def main():
             v_reserva,
             v_suministros,
             t_global,
+            t_fase
         ],
         dim=1
     )

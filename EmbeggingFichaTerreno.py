@@ -4,17 +4,14 @@ import torch
 class EmbeddingsFichaTerreno(nn.Module):
 
 
-    def __init__(self, tipo_ficha, tipo_terreno):
+    def __init__(self, tipo_ficha, tipo_terreno,emb_terreno,emb_tipo_ficha ):
         super().__init__()
-        self.EMMBEDDING_FICHAS = 16
-        self.EMMBEDDING_TERRENO = 4
-
         self.tipo_ficha = tipo_ficha
         # sobre el numero 13, es cuan esta buit pero el embeding li ah posat valors
         # nosaltres volem que sigui 0, que no tingui influencia
         self.tipo_terreno =tipo_terreno
-        self.emb_terreno = nn.Embedding(num_embeddings=len(self.tipo_terreno), embedding_dim=self.EMMBEDDING_TERRENO)
-        self.emb_tipo_ficha = nn.Embedding(num_embeddings=len(self.tipo_ficha), embedding_dim=self.EMMBEDDING_FICHAS)
+        self.emb_terreno = emb_terreno
+        self.emb_tipo_ficha = emb_tipo_ficha
 
     def forward(self,
                 id_terreno: torch.Tensor,
