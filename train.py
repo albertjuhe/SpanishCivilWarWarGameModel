@@ -12,7 +12,7 @@ def main():
     ## Start Vectores de entrenamiento
     coord_qr = tensorsWarGame.tensorCoordNormalize(dataset[0].coord_qr_norm)
 
-    v_terreno, resume_ficha_cada_casilla = tensorsWarGame.tensorTerrenoFicha(dataset[0].id_terreno,paso.ids_ficha,paso.existe_ficha)
+    v_terreno, resume_ficha_cada_casilla,v_ha_atacado, v_reserva, v_suministros = tensorsWarGame.tensorTerrenoFicha(dataset[0].coord_qr_norm, dataset[0].id_terreno,paso.ids_ficha,paso.existe_ficha,paso.fichas)
 
     bando_por_casilla = tensorsWarGame.tensorBandoEnCadaCasilla(paso.bando_hex)
 
@@ -24,7 +24,10 @@ def main():
 
     t_puentes = tensorsWarGame.tensorPuentesMaps(paso.puentes, dataset[0].direcciones, dataset[0].coord_qr_norm)
 
-    t_fuerza, t_movimiento = tensorsWarGame.tensorFuerza( dataset[0].coord_qr_norm, paso.fichas)
+    t_fuerza, t_movimiento = tensorsWarGame.tensorCarateristicasFicha(dataset[0].coord_qr_norm, paso.fichas)
+
+    t_global = tensorsWarGame.tensorGlobal(paso.global_)
+    t_fase = tensorsWarGame.tensorFase(paso.fase)
     # End vectores de entrenamiento
 
     print("Definicion de coordenadas normalizadas:",coord_qr.shape)
@@ -37,6 +40,11 @@ def main():
     print("Puentes:",t_puentes.shape)
     print("Fuerza por casilla:",t_fuerza.shape)
     print("Movimientos por casilla:",t_movimiento.shape)
+    print("Ha atacado:",v_ha_atacado.shape)
+    print("Reserva:",v_reserva.shape)
+    print("suministros:",v_suministros.shape)
+    print("global:",t_global.shape)
+    print("fase:",t_fase.shape)
 
     # construimos el vector de una tirada
     vector_paso = torch.cat(
@@ -50,7 +58,11 @@ def main():
             zoc_enemiga,
             t_puentes,
             t_fuerza,
-            t_movimiento
+            t_movimiento,
+            v_ha_atacado,
+            v_reserva,
+            v_suministros,
+            t_global,
         ],
         dim=1
     )

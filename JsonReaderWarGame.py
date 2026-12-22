@@ -69,6 +69,7 @@ class Paso():
         self.puentes = estado["puentes"]
         self.fichas = estado["fichas"]
         self.resultado = datos["resultado"]
+        self.fase = datos["fase"]
 
         # fichas llegan como lista plana (hex, hueco, id): las pasamos a (hex, huecos)
         self.ids_ficha = [[partida.id_vacio] * partida.fichas_por_hex

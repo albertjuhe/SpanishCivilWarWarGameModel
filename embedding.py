@@ -3,6 +3,7 @@ import torch.nn as nn
 from EmbeggingFichaTerreno import EmbeddingsFichaTerreno
 from modeloBatallas import BattleModeloBatalla
 import torch
+import math
 
 class TensorsWarGame():
 
@@ -10,7 +11,8 @@ class TensorsWarGame():
         self.FICHAS_POR_CASILLA = 5
         self.MAXIMA_FUERZA = 4 * self.FICHAS_POR_CASILLA
         self.MAXIMA_MOVIMIENTO = 4 * self.FICHAS_POR_CASILLA
-
+        self.MAX_PP = 700
+        self.FASES = ["REFUERZOS", "MOVIMIENTO", "COMBATE"]
 
         self.tipo_ficha = tipo_ficha
         self.tipo_terreno = tipo_terreno
@@ -21,15 +23,27 @@ class TensorsWarGame():
 
         return coords_raw
 
-    def tensorTerrenoFicha(self, id_terreno, ids_ficha, existe_ficha):
+    def tensorTerrenoFicha(self, coord_qr_norm, id_terreno, ids_ficha, existe_ficha, fichas):
+        t_suministros = torch.zeros((len(coord_qr_norm), self.FICHAS_POR_CASILLA), dtype=torch.float32)
+        t_ha_atacado = torch.zeros((len(coord_qr_norm), self.FICHAS_POR_CASILLA), dtype=torch.float32)
+        t_reserva = torch.zeros((len(coord_qr_norm), self.FICHAS_POR_CASILLA), dtype=torch.float32)
+        for ficha in fichas:
+            t_suministros[ficha["hex"]][ficha["hueco"]] = ficha["suministro"]
+            t_ha_atacado[ficha["hex"]][ficha["hueco"]] = ficha["ha_atacado"]
+            t_reserva[ficha["hex"]][ficha["hueco"]] = ficha["reserva"]
+
         v_terreno, v_ficha = self.embeddingsFichaTerreno(
             torch.tensor(id_terreno, dtype=torch.long),
             torch.tensor(ids_ficha, dtype=torch.long),
             torch.tensor(existe_ficha)
         )
+
+        v_suministros = (v_ficha * t_suministros.unsqueeze(-1)).sum(dim=1)
+        v_reserva = (v_ficha * t_reserva.unsqueeze(-1)).sum(dim=1)
+        v_ha_atacado = (v_ficha * t_ha_atacado.unsqueeze(-1)).sum(dim=1)
         resume_ficha = v_ficha.sum(dim=1)  # comprimeix les 5 fitxes en una
 
-        return v_terreno, resume_ficha
+        return v_terreno, resume_ficha, v_ha_atacado, v_reserva, v_suministros
 
     def tensorBandoEnCadaCasilla(self, bandos_casillas):
         return torch.tensor(bandos_casillas, dtype=torch.float32).unsqueeze(-1)
@@ -47,9 +61,9 @@ class TensorsWarGame():
             t_puentes[coord, direccion] = 1
         return t_puentes
 
-    def tensorFuerza(self, coord_qr_norm, fichas):
-        t_fuerza = torch.zeros((len(coord_qr_norm), 5), dtype=torch.float32)
-        t_movimientos = torch.zeros((len(coord_qr_norm), 5), dtype=torch.float32)
+    def tensorCarateristicasFicha(self, coord_qr_norm, fichas):
+        t_fuerza = torch.zeros((len(coord_qr_norm), self.FICHAS_POR_CASILLA), dtype=torch.float32)
+        t_movimientos = torch.zeros((len(coord_qr_norm), self.FICHAS_POR_CASILLA), dtype=torch.float32)
         for ficha in fichas:
             t_fuerza[ficha["hex"]][ficha["hueco"]] = ficha["fuerza"]
             t_movimientos[ficha["hex"]][ficha["hueco"]] = ficha["movimiento"]
@@ -57,7 +71,32 @@ class TensorsWarGame():
         normalize_fuerza = t_fuerza.sum(dim=1) / self.MAXIMA_FUERZA
         normalize_movimientos = t_movimientos.sum(dim=1) / self.MAXIMA_MOVIMIENTO
 
-        return normalize_fuerza.unsqueeze(-1), normalize_movimientos.unsqueeze(-1)
+        return (normalize_fuerza.unsqueeze(-1),
+                normalize_movimientos.unsqueeze(-1))
+
+    def tensorGlobal(self, data_global):
+        t_global = torch.tensor([
+            min(data_global["ronda"], 20) / 20.0,
+            min(data_global["rondas_restantes"], 20) / 20.0,
+            self.normalizar_pp(data_global["pp_propios"]),
+            self.normalizar_pp(data_global["pp_enemigos"]),
+            data_global["ciudades_propias"] / 60.0,
+            data_global["ciudades_enemigas"] / 60.0,
+            data_global["carreteras_abiertas"],
+            data_global["portugal_en_guerra"]
+        ], dtype=torch.float32)
+
+        t_global = t_global.unsqueeze(0)
+        return t_global.repeat(91, 1)
+
+    def tensorFase(self, fase):
+        vector = [1.0 if fase == f else 0.0 for f in self.FASES]
+        return torch.tensor(vector, dtype=torch.float32).unsqueeze(0).repeat(91, 1)
+
+    def normalizar_pp(self, pp, max_pp=700.0):
+        return math.log1p(pp) / math.log1p(self.MAX_PP)
+
+
 
 
 
