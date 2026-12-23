@@ -1,7 +1,5 @@
-from JsonReaderWarGame import JsonReaderWarGame
 import torch.nn as nn
 from EmbeggingFichaTerreno import EmbeddingsFichaTerreno
-from modeloBatallas import BattleModeloBatalla
 import torch
 import math
 

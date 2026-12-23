@@ -1,4 +1,4 @@
-from modeloBatallas import BattleModeloBatalla
+from simpleModel import BattleModeloBatalla
 import torch
 import torch.nn as nn
 

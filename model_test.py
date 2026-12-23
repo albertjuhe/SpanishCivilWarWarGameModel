@@ -1,6 +1,6 @@
 import torch.nn as nn
 from modelo_base import TablasEmbeddings
-from modeloBatallas import BattleModeloBatalla
+from simpleModel import BattleModeloBatalla
 import torch
 
 

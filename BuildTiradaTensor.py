@@ -1,71 +1,71 @@
 from embedding import TensorsWarGame
-from LoadData import loadData
 import torch
 
 def buildTiradaTensor(dataset):
-    dataset = loadData()
-    paso = dataset[0].pasos[0]
-
     # Posem la informacion geenral per crear el s embedings
     tensorsWarGame = TensorsWarGame(dataset[0].vocab_ficha, dataset[0].vocab_terreno)
+    tensorsWarGame.requires_grad_(False)
 
     ## Start Vectores de entrenamiento
     coord_qr = tensorsWarGame.tensorCoordNormalize(dataset[0].coord_qr_norm)
 
-    v_terreno, resume_ficha_cada_casilla,v_ha_atacado, v_reserva, v_suministros = tensorsWarGame.tensorTerrenoFicha(dataset[0].coord_qr_norm, dataset[0].id_terreno,paso.ids_ficha,paso.existe_ficha,paso.fichas)
+    tirada = []
+    for paso in dataset[0].pasos:
+        v_terreno, resume_ficha_cada_casilla,v_ha_atacado, v_reserva, v_suministros = tensorsWarGame.tensorTerrenoFicha(dataset[0].coord_qr_norm, dataset[0].id_terreno,paso.ids_ficha,paso.existe_ficha,paso.fichas)
 
-    bando_por_casilla = tensorsWarGame.tensorBandoEnCadaCasilla(paso.bando_hex)
+        bando_por_casilla = tensorsWarGame.tensorBandoEnCadaCasilla(paso.bando_hex)
 
-    elementos_en_cada_casilla = tensorsWarGame.tensorElementosQueHayEnCadaCasilla(paso.flags_hex)
+        elementos_en_cada_casilla = tensorsWarGame.tensorElementosQueHayEnCadaCasilla(paso.flags_hex)
 
-    zona_suministros = tensorsWarGame.tensorConInformacionBinaria(paso.suministro_hex)
+        zona_suministros = tensorsWarGame.tensorConInformacionBinaria(paso.suministro_hex)
 
-    zoc_enemiga = tensorsWarGame.tensorConInformacionBinaria(paso.zoc_enemiga)
+        zoc_enemiga = tensorsWarGame.tensorConInformacionBinaria(paso.zoc_enemiga)
 
-    t_puentes = tensorsWarGame.tensorPuentesMaps(paso.puentes, dataset[0].direcciones, dataset[0].coord_qr_norm)
+        t_puentes = tensorsWarGame.tensorPuentesMaps(paso.puentes, dataset[0].direcciones, dataset[0].coord_qr_norm)
 
-    t_fuerza, t_movimiento = tensorsWarGame.tensorCarateristicasFicha(dataset[0].coord_qr_norm, paso.fichas)
+        t_fuerza, t_movimiento = tensorsWarGame.tensorCarateristicasFicha(dataset[0].coord_qr_norm, paso.fichas)
 
-    t_global = tensorsWarGame.tensorGlobal(paso.global_)
-    t_fase = tensorsWarGame.tensorFase(paso.fase)
-    # End vectores de entrenamiento
+        t_global = tensorsWarGame.tensorGlobal(paso.global_)
+        t_fase = tensorsWarGame.tensorFase(paso.fase)
+        # End vectores de entrenamiento
 
-    # print("Definicion de coordenadas normalizadas:",coord_qr.shape)
-    # print("Definicion de tipo de terreno de cada casilla:",v_terreno.shape)
-    # print("Fichas en cada casilla 91 casillas, en cada casilla hasta 5 unidades:",resume_ficha_cada_casilla.shape)
-    # print("Que bando hay en cada casilla (-1,0,1):",bando_por_casilla.shape)
-    # print("Elementos en cada casilla (ciudad, puente, rio,...):",elementos_en_cada_casilla.shape)
-    # print("Zona suministros:",zona_suministros.shape)
-    # print("Zoc enemiga:",zoc_enemiga.shape)
-    # print("Puentes:",t_puentes.shape)
-    # print("Fuerza por casilla:",t_fuerza.shape)
-    # print("Movimientos por casilla:",t_movimiento.shape)
-    # print("Ha atacado:",v_ha_atacado.shape)
-    # print("Reserva:",v_reserva.shape)
-    # print("suministros:",v_suministros.shape)
-    # print("global:",t_global.shape)
-    # print("fase:",t_fase.shape)
+        # print("Definicion de coordenadas normalizadas:",coord_qr.shape)
+        # print("Definicion de tipo de terreno de cada casilla:",v_terreno.shape)
+        # print("Fichas en cada casilla 91 casillas, en cada casilla hasta 5 unidades:",resume_ficha_cada_casilla.shape)
+        # print("Que bando hay en cada casilla (-1,0,1):",bando_por_casilla.shape)
+        # print("Elementos en cada casilla (ciudad, puente, rio,...):",elementos_en_cada_casilla.shape)
+        # print("Zona suministros:",zona_suministros.shape)
+        # print("Zoc enemiga:",zoc_enemiga.shape)
+        # print("Puentes:",t_puentes.shape)
+        # print("Fuerza por casilla:",t_fuerza.shape)
+        # print("Movimientos por casilla:",t_movimiento.shape)
+        # print("Ha atacado:",v_ha_atacado.shape)
+        # print("Reserva:",v_reserva.shape)
+        # print("suministros:",v_suministros.shape)
+        # print("global:",t_global.shape)
+        # print("fase:",t_fase.shape)
 
-    # construimos el vector de una tirada
-    vector_paso = torch.cat(
-        [
-            coord_qr,
-            v_terreno,
-            resume_ficha_cada_casilla,
-            bando_por_casilla,
-            elementos_en_cada_casilla,
-            zona_suministros,
-            zoc_enemiga,
-            t_puentes,
-            t_fuerza,
-            t_movimiento,
-            v_ha_atacado,
-            v_reserva,
-            v_suministros,
-            t_global,
-            t_fase
-        ],
-        dim=1
-    )
+        # construimos el vector de una tirada
+        vector_paso = torch.cat(
+            [
+                coord_qr,
+                v_terreno,
+                resume_ficha_cada_casilla,
+                bando_por_casilla,
+                elementos_en_cada_casilla,
+                zona_suministros,
+                zoc_enemiga,
+                t_puentes,
+                t_fuerza,
+                t_movimiento,
+                v_ha_atacado,
+                v_reserva,
+                v_suministros,
+                t_global,
+                t_fase
+            ],
+            dim=1
+        )
+        tirada.append([vector_paso,paso.resultado])
 
-    return vector_paso
+    return tirada
