@@ -1,11 +1,7 @@
 from embedding import TensorsWarGame
 import torch
 
-def buildTiradaTensor(dataset):
-    # Posem la informacion geenral per crear el s embedings
-    tensorsWarGame = TensorsWarGame(dataset[0].vocab_ficha, dataset[0].vocab_terreno)
-    tensorsWarGame.requires_grad_(False)
-
+def buildTiradaTensor(dataset,tensorsWarGame):
     ## Start Vectores de entrenamiento
     coord_qr = tensorsWarGame.tensorCoordNormalize(dataset[0].coord_qr_norm)
 
