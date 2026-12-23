@@ -51,6 +51,7 @@ def main():
     test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
     print("Start Training")
+    num_estados = 0
     for epoch in range(1,6):
         simpleModel.train()
         loss_acc = 0
@@ -60,8 +61,9 @@ def main():
             loss = loss_function(out, y)  # 3. Calcular pérdida
             loss.backward()  # 4. Calcular gradientes
             optimizer.step()  # 5. Actualizar pesos
-            loss_acc += loss.item()
-        print(f"Época {epoch} | loss media: {loss_acc / len(train_loader):.4f}")
+            loss_acc += loss.item() * len(x)
+            num_estados += len(x)
+        print(f"Época {epoch} | loss media: {loss_acc / num_estados:.4f}")
     print("Training finished")
 
 if __name__ == "__main__":
