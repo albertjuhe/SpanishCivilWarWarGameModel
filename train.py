@@ -41,7 +41,7 @@ def main():
     print("test:", len(test_dataset))
 
     # Definim un model simple d'entrenament
-    simpleModel = SimpleModel(x.shape[2], 32 , 1)
+    simpleModel = SimpleModel(x.shape[2], 64 , 1)
     loss_function = nn.BCEWithLogitsLoss()
     optimizer = torch.optim.Adam(simpleModel.parameters(), lr=1e-3)
 
@@ -54,7 +54,7 @@ def main():
     num_estados = 0
     aciertos = 0
     total = 0
-    for epoch in range(1,11):
+    for epoch in range(1,15):
         simpleModel.train()
         loss_acc = 0
         for xb,yb in train_loader:
