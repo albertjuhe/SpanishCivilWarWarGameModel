@@ -59,8 +59,13 @@ def main():
     val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
     test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
+    best_epoch = 0
+    best_loss_media =  float("inf")
+    sin_mejora = 0
+    patience = 6
+
     print("Start Training")
-    for epoch in range(1,15):
+    for epoch in range(1,60):
         simpleModel.train()
         loss_acc = 0
         num_estados = 0
@@ -89,8 +94,23 @@ def main():
                 val_loss += loss_function(out, yb).item() * len(xb)
                 val_aciertos += ((out > 0).float() == yb).sum().item()
                 val_total += len(xb)
+        val_loss_media = val_loss / val_total
+        val_acc_media = val_aciertos / val_total
+
+        if val_loss_media < best_loss_media:
+            best_loss_media = val_loss_media
+            best_epoch = epoch
+            sin_mejora = 0
+        else:
+            sin_mejora += 1
+
+        if sin_mejora >= patience:
+            print("Stop Training because of patiente")
+            break
+
         print(f"Época {epoch} | train loss {train_loss:.4f} acc {train_acc:.4f} | "
               f"val loss {val_loss / val_total:.4f} acc {val_aciertos / val_total:.4f}")
+    print(f"Best epoch {best_epoch} | best acc {best_loss_media:.4f}")
     print("Training finished")
 
 if __name__ == "__main__":
