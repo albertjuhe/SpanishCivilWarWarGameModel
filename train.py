@@ -8,11 +8,15 @@ import random
 from torch.utils.data import DataLoader, TensorDataset
 from BuildDatasets import buildDatasets
 from embedding import TensorsWarGame
+import copy
 
 def main():
     BATCH_SIZE = 32
     TRAIN_RATIO = 0.7
     VALIDATE_RATIO = 0.2
+
+    best_state = None
+    Path("models").mkdir(exist_ok=True)
 
     torch.manual_seed(42)
     todos = []  # cada elemento: vector_paso.flatten()  (9009,)
@@ -65,7 +69,7 @@ def main():
     patience = 6
 
     print("Start Training")
-    for epoch in range(1,60):
+    for epoch in range(1,61):
         simpleModel.train()
         loss_acc = 0
         num_estados = 0
@@ -101,6 +105,13 @@ def main():
             best_loss_media = val_loss_media
             best_epoch = epoch
             sin_mejora = 0
+            best_state = copy.deepcopy(simpleModel.state_dict())
+            torch.save({
+                "state_dict": best_state,
+                "input_layers": x.shape[2],
+                "out_features": 64,
+                "output_classes": 1,
+            }, "./models/SimpleModel.pth")
         else:
             sin_mejora += 1
 
@@ -112,6 +123,22 @@ def main():
               f"val loss {val_loss / val_total:.4f} acc {val_aciertos / val_total:.4f}")
     print(f"Best epoch {best_epoch} | best acc {best_loss_media:.4f}")
     print("Training finished")
+
+    print("Start Testing")
+    ckpt = torch.load("./models/SimpleModel.pth")
+    model = SimpleModel(ckpt["input_layers"], ckpt["out_features"], ckpt["output_classes"])
+    model.load_state_dict(ckpt["state_dict"])
+    model.eval()
+    test_loss = 0.0
+    test_aciertos = 0
+    test_total = 0
+    with torch.no_grad():
+        for xb, yb in test_loader:
+            out = simpleModel(xb)
+            test_loss += loss_function(out, yb).item() * len(xb)
+            test_aciertos += ((out > 0).float() == yb).sum().item()
+            test_total += len(xb)
+    print(f"TEST | loss {test_loss / test_total:.4f} acc {test_aciertos / test_total:.4f}")
 
 if __name__ == "__main__":
     main()
