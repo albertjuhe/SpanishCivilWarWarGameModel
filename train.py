@@ -52,18 +52,36 @@ def main():
 
     print("Start Training")
     num_estados = 0
+    aciertos = 0
+    total = 0
     for epoch in range(1,6):
         simpleModel.train()
         loss_acc = 0
-        for x,y in train_loader:
+        for xb,yb in train_loader:
             optimizer.zero_grad()  # 1. Limpiar gradientes anteriores
-            out = simpleModel(x)  # 2. Forward: (4, 18) -> (4, 10)
-            loss = loss_function(out, y)  # 3. Calcular pérdida
+            out = simpleModel(xb)  # 2. Forward: (4, 18) -> (4, 10)
+            loss = loss_function(out, yb)  # 3. Calcular pérdida
             loss.backward()  # 4. Calcular gradientes
             optimizer.step()  # 5. Actualizar pesos
-            loss_acc += loss.item() * len(x)
-            num_estados += len(x)
-        print(f"Época {epoch} | loss media: {loss_acc / num_estados:.4f}")
+            loss_acc += loss.item() * len(xb)
+            aciertos += ((out > 0).float() == yb).sum().item()
+            total += len(xb)
+
+        train_loss = loss_acc / total
+        train_acc = aciertos / total
+
+        simpleModel.eval()
+        val_loss = 0.0
+        val_aciertos = 0
+        val_total = 0
+        with torch.no_grad():
+            for xb, yb in val_loader:
+                out = simpleModel(xb)
+                val_loss += loss_function(out, yb).item() * len(xb)
+                val_aciertos += ((out > 0).float() == yb).sum().item()
+                val_total += len(xb)
+        print(f"Época {epoch} | train loss {train_loss:.4f} acc {train_acc:.4f} | "
+              f"val loss {val_loss / val_total:.4f} acc {val_aciertos / val_total:.4f}")
     print("Training finished")
 
 if __name__ == "__main__":
