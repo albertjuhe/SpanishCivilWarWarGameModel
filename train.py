@@ -43,7 +43,7 @@ def main():
     # Definim un model simple d'entrenament
     simpleModel = SimpleModel(x.shape[1], 32 , 1)
     loss_function = nn.BCEWithLogitsLoss()
-    optimizer = torch.optim.Adam(simpleModel.parameters(), lr=1e-2)
+    optimizer = torch.optim.Adam(simpleModel.parameters(), lr=1e-3)
 
     # Creem els dataloaders
     train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
@@ -54,7 +54,7 @@ def main():
     num_estados = 0
     aciertos = 0
     total = 0
-    for epoch in range(1,6):
+    for epoch in range(1,10):
         simpleModel.train()
         loss_acc = 0
         for xb,yb in train_loader:
