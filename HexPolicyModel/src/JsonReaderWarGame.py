@@ -1,5 +1,5 @@
 import json
-from decodeRLE import decode_information
+
 
 
 class JsonReaderWarGame:
@@ -62,14 +62,14 @@ class Paso():
         self.faccion = datos["faccion"]
         self.global_ = datos["global"]
         estado = datos["estado"]
-        self.bando_hex = decode_information(estado["bando_hex"]) # Indica em cada casilla si hay 0 neutral, 1 tropas mias, -1 tropas enemigas
+        self.bando_hex = estado["bando_hex"] # Indica em cada casilla si hay 0 neutral, 1 tropas mias, -1 tropas enemigas
         # self.flags_hex = estado["flags_hex"]
         self.legales = datos["legales"]
         self.jugada = datos["jugada"]
         self.efecto = datos["efecto"]
-        self.casillas_objetivo = decode_information(estado["meta_hex"]) # En retos y tutoriales sirve para marcar casillas objetivo (por ejemplo, “toma esta ciudad” o “llega aquí”). Son las casillas que se resaltan en pantalla.
-        self.zoc_enemiga =  decode_information(estado["zoc_enemiga"])    # Un hexágono tiene ZOC enemiga si alguno de sus 6 vecinos contiene una unidad terrestre enemiga (no neutral).
-        self.suministro_hex = decode_information(estado["suministro_hex"]) # suministro_hex es una máscara de 1.571 valores que dice, desde el punto de vista del bando que actúa en ese paso, si cada hexágono está conectado a la red de suministro de ese bando.
+        self.casillas_objetivo = estado["meta_hex"] # En retos y tutoriales sirve para marcar casillas objetivo (por ejemplo, “toma esta ciudad” o “llega aquí”). Son las casillas que se resaltan en pantalla.
+        self.zoc_enemiga =  estado["zoc_enemiga"]   # Un hexágono tiene ZOC enemiga si alguno de sus 6 vecinos contiene una unidad terrestre enemiga (no neutral).
+        self.suministro_hex = estado["suministro_hex"] # suministro_hex es una máscara de 1.571 valores que dice, desde el punto de vista del bando que actúa en ese paso, si cada hexágono está conectado a la red de suministro de ese bando.
         self.puentes = estado["puentes"] # 1. hex: uno de los dos hexágonos que toca el puente. 2. direccion: hacia cuál de sus 6 vecinos está el puente.
         self.fichas = estado["fichas"]
         self.resultado = datos["resultado"]
