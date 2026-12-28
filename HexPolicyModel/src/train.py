@@ -1,7 +1,8 @@
-from LoadData import loadData
+from load_data import loadData
 from pathlib import Path
-from BuildTiradaTensor import buildTiradaTensor
+from build_tirada_tensor import buildTiradaTensor
 from embedding import TensorsWarGame
+from hex_encoder import HexEncoder
 
 def main():
     tensorsWarGame = None
@@ -17,6 +18,10 @@ def main():
                     tensorsWarGame.requires_grad_(False)
 
                 tirada = buildTiradaTensor(dataset, tensorsWarGame)
+
+    modelo = HexEncoder()
+    output = modelo(tirada[0][0])
+    print(output.shape)
 
 if __name__ == "__main__":
     main()

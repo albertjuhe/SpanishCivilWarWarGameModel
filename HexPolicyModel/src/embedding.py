@@ -1,8 +1,8 @@
 import torch.nn as nn
-from EmbeggingFichaTerreno import EmbeddingsFichaTerreno
+from embegging_ficha_terreno import EmbeddingsFichaTerreno
 import torch
 import math
-from decodeRLE import decode_information
+from decode_RLE import decode_information
 
 class TensorsWarGame(nn.Module):
     def __init__(self, tipo_ficha, tipo_terreno):
