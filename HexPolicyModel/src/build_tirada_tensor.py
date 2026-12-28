@@ -6,6 +6,7 @@ def buildTiradaTensor(dataset,tensorsWarGame):
     total_casillas = dataset[0].hex_count
 
     tirada = []
+    legal_movements = []
     for paso in dataset[0].pasos:
         v_terreno, resume_ficha_cada_casilla,v_ha_atacado, v_reserva, v_suministros = tensorsWarGame.tensorTerrenoFicha(dataset[0].coord_qr_norm, dataset[0].id_terreno,paso.ids_ficha,paso.existe_ficha,paso.fichas)
 
@@ -25,6 +26,17 @@ def buildTiradaTensor(dataset,tensorsWarGame):
         t_fase = tensorsWarGame.tensorFase(paso.fase,total_casillas)
         # End vectores de entrenamiento
 
+        # Construimos el vector de los posibles movimientos legales - para el attention
+        acciones_paso = []
+        for accion_legal in paso.acciones_legales:
+            legal_encoded = tensorsWarGame.tensorAction(accion_legal,  coord_qr) # encoder 16
+            acciones_paso.append(legal_encoded)
+
+        if acciones_paso:
+            legal_movements.append(torch.stack(acciones_paso))  # (N, 16)
+        else:
+            legal_movements.append(torch.zeros((0, 16)))
+
         print("Definicion de coordenadas normalizadas:",coord_qr.shape)
         print("Definicion de tipo de terreno de cada casilla:",v_terreno.shape)
         print("Fichas en cada casilla, en cada casilla hasta 5 unidades:",resume_ficha_cada_casilla.shape)
@@ -40,6 +52,7 @@ def buildTiradaTensor(dataset,tensorsWarGame):
         print("suministros:",v_suministros.shape)
         print("global:",t_global.shape)
         print("fase:",t_fase.shape)
+        print("legal_encoded:", legal_encoded.shape)
 
         # construimos el vector de una tirada
         vector_paso = torch.cat(
@@ -66,4 +79,4 @@ def buildTiradaTensor(dataset,tensorsWarGame):
         tirada.append([vector_paso,paso.resultado])
     print("Total Pasos:", len(tirada))
 
-    return tirada
+    return tirada, legal_movements

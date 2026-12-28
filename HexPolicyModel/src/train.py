@@ -3,6 +3,7 @@ from pathlib import Path
 from build_tirada_tensor import buildTiradaTensor
 from embedding import TensorsWarGame
 from hex_encoder import HexEncoder
+from action_encoder import ActionEncoder
 
 def main():
     tensorsWarGame = None
@@ -17,11 +18,17 @@ def main():
                     )
                     tensorsWarGame.requires_grad_(False)
 
-                tirada = buildTiradaTensor(dataset, tensorsWarGame)
+                tirada, legal_movements = buildTiradaTensor(dataset, tensorsWarGame)
 
     modelo = HexEncoder()
-    output = modelo(tirada[0][0])
-    print(output.shape)
+    output_tirada = modelo(tirada[0][0])
+    print(output_tirada.shape)
+
+    modelo_legal = ActionEncoder()
+    output_legal_movements = modelo_legal(legal_movements[0])
+    print(output_legal_movements.shape)
+
+
 
 if __name__ == "__main__":
     main()

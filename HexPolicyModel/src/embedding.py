@@ -12,6 +12,7 @@ class TensorsWarGame(nn.Module):
         self.MAXIMA_MOVIMIENTO = 4 * self.FICHAS_POR_CASILLA
         self.MAX_PP = 700
         self.FASES = ["REFUERZOS", "MOVIMIENTO", "COMBATE"]
+        self.TIPOS = ["MOVER","MARCHA","NAVEGAR","TRAVESIA","CAMBIO_BASE","ATACAR","BOMBARDEAR"]
         self.EMMBEDDING_FICHAS = 16
         self.EMMBEDDING_TERRENO = 4
 
@@ -20,6 +21,8 @@ class TensorsWarGame(nn.Module):
         self.emb_terreno = nn.Embedding(num_embeddings=len(self.tipo_terreno), embedding_dim=self.EMMBEDDING_TERRENO)
         self.emb_tipo_ficha = nn.Embedding(num_embeddings=len(self.tipo_ficha), embedding_dim=self.EMMBEDDING_FICHAS)
         self.embeddingsFichaTerreno = EmbeddingsFichaTerreno(tipo_ficha, tipo_terreno, self.emb_terreno, self.emb_tipo_ficha)
+        self.embeddingActions = nn.Embedding(num_embeddings=len(self.TIPOS), embedding_dim=3)
+        self.embeddingUnidad = nn.Embedding(num_embeddings=271, embedding_dim=9)
 
     def tensorCoordNormalize(self,coord_qr):
         coords_raw = torch.tensor(coord_qr, dtype=torch.float32)
@@ -98,6 +101,22 @@ class TensorsWarGame(nn.Module):
 
     def normalizar_pp(self, pp, max_pp=700.0):
         return math.log1p(pp) / math.log1p(self.MAX_PP)
+
+    # Entra en esta forma: tipo, legal["unidad"], legal["origen"], destino)
+    def tensorAction(self, action, qr):
+        TIPO = 0
+        UNIDAD = 1
+        ORIGEN = 2
+        DESTINO = 3
+
+        t_tipo = self.embeddingActions(torch.tensor(self.TIPOS.index(action[TIPO]), dtype=torch.long))
+        t_unidad = self.embeddingUnidad(torch.tensor(action[UNIDAD], dtype=torch.long))
+        t_origen = qr[action[ORIGEN]]
+        t_destino = qr[action[DESTINO]]
+
+
+        return torch.cat([t_tipo, t_unidad, t_origen, t_destino])
+
 
 
 
