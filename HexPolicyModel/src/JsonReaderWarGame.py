@@ -58,14 +58,23 @@ class Paso():
     def __init__(self, datos, partida):
         self.BIT_PUENTES = 5
         self.BIT_FORTIFICACION = 3
+        self.TIPOS = {
+            "mover": "MOVER",
+            "marcha": "MARCHA",
+            "navegar": "NAVEGAR",
+            "travesia": "TRAVESIA",
+            "cambio_base": "CAMBIO_BASE",
+            "atacar": "ATACAR",
+            "bombardear": "BOMBARDEAR",
+        }
 
         self.faccion = datos["faccion"]
         self.global_ = datos["global"]
         estado = datos["estado"]
         self.bando_hex = estado["bando_hex"] # Indica em cada casilla si hay 0 neutral, 1 tropas mias, -1 tropas enemigas
         # self.flags_hex = estado["flags_hex"]
-        self.legales = datos["legales"]
-        self.jugada = datos["jugada"]
+        self.legales = datos["legales"] # Todas las acciones que podia hacer
+        self.jugada = datos["jugada"] # De todas las acciones q ue podia hacer la que he hecho
         self.efecto = datos["efecto"]
         self.casillas_objetivo = estado["meta_hex"] # En retos y tutoriales sirve para marcar casillas objetivo (por ejemplo, “toma esta ciudad” o “llega aquí”). Son las casillas que se resaltan en pantalla.
         self.zoc_enemiga =  estado["zoc_enemiga"]   # Un hexágono tiene ZOC enemiga si alguno de sus 6 vecinos contiene una unidad terrestre enemiga (no neutral).
@@ -76,6 +85,8 @@ class Paso():
         self.fase = datos["fase"]
         self.fortificaciones = estado["fortificaciones"]
         self.flags_hex = [fila[:] for fila in partida.flags_estaticos]
+        self.acciones_legales = [] # son todas las acciones posibles MOVER, ATACAR,....
+        self.jugada_indice = -1
 
         for hex, direccion in self.puentes:
             self.flags_hex[hex][self.BIT_PUENTES] = 1
@@ -90,3 +101,18 @@ class Paso():
             self.ids_ficha[ficha["hex"]][ficha["hueco"]] = ficha["id"]
         self.existe_ficha = [[0.0 if i == partida.id_vacio else 1.0 for i in fila]
                              for fila in self.ids_ficha]
+
+        # construimos en indice de la jugada qeu hemos hecho
+        jugada_realizada = (self.jugada["tipo"], self.jugada["unidad"], self.jugada["origen"], self.jugada["destino"])
+
+        for legal in datos["legales"]:
+            for clave, tipo in self.TIPOS.items():
+                for destino in legal.get(clave, []):
+                    self.acciones_legales.append((tipo, legal["unidad"], legal["origen"], destino))
+
+        for indice, accion in enumerate(self.acciones_legales):
+            if jugada_realizada == accion:
+                self.jugada_indice = indice
+                break
+
+

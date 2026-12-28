@@ -27,7 +27,7 @@ def buildTiradaTensor(dataset,tensorsWarGame):
 
         print("Definicion de coordenadas normalizadas:",coord_qr.shape)
         print("Definicion de tipo de terreno de cada casilla:",v_terreno.shape)
-        print("Fichas en cada casilla 91 casillas, en cada casilla hasta 5 unidades:",resume_ficha_cada_casilla.shape)
+        print("Fichas en cada casilla, en cada casilla hasta 5 unidades:",resume_ficha_cada_casilla.shape)
         print("Que bando hay en cada casilla (-1,0,1):",bando_por_casilla.shape)
         print("Elementos en cada casilla (ciudad, puente, rio,...):",elementos_en_cada_casilla.shape)
         print("Zona suministros:",zona_suministros.shape)
@@ -64,5 +64,6 @@ def buildTiradaTensor(dataset,tensorsWarGame):
         )
         print("Paso:", vector_paso.shape)
         tirada.append([vector_paso,paso.resultado])
+    print("Total Pasos:", len(tirada))
 
     return tirada
