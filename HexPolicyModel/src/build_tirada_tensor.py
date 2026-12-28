@@ -7,6 +7,9 @@ def buildTiradaTensor(dataset,tensorsWarGame):
 
     tirada = []
     legal_movements = []
+    origenes = []
+    destinos = []
+    etiquetas = []
     for paso in dataset[0].pasos:
         v_terreno, resume_ficha_cada_casilla,v_ha_atacado, v_reserva, v_suministros = tensorsWarGame.tensorTerrenoFicha(dataset[0].coord_qr_norm, dataset[0].id_terreno,paso.ids_ficha,paso.existe_ficha,paso.fichas)
 
@@ -26,7 +29,7 @@ def buildTiradaTensor(dataset,tensorsWarGame):
         t_fase = tensorsWarGame.tensorFase(paso.fase,total_casillas)
         # End vectores de entrenamiento
 
-        # Construimos el vector de los posibles movimientos legales - para el attention
+        # Start el vector de los posibles movimientos legales - para el attention
         acciones_paso = []
         for accion_legal in paso.acciones_legales:
             legal_encoded = tensorsWarGame.tensorAction(accion_legal,  coord_qr) # encoder 16
@@ -36,23 +39,33 @@ def buildTiradaTensor(dataset,tensorsWarGame):
             legal_movements.append(torch.stack(acciones_paso))  # (N, 16)
         else:
             legal_movements.append(torch.zeros((0, 16)))
+        # End posibles movimientos legales
 
-        print("Definicion de coordenadas normalizadas:",coord_qr.shape)
-        print("Definicion de tipo de terreno de cada casilla:",v_terreno.shape)
-        print("Fichas en cada casilla, en cada casilla hasta 5 unidades:",resume_ficha_cada_casilla.shape)
-        print("Que bando hay en cada casilla (-1,0,1):",bando_por_casilla.shape)
-        print("Elementos en cada casilla (ciudad, puente, rio,...):",elementos_en_cada_casilla.shape)
-        print("Zona suministros:",zona_suministros.shape)
-        print("Zoc enemiga:",zoc_enemiga.shape)
-        print("Puentes:",t_puentes.shape)
-        print("Fuerza por casilla:",t_fuerza.shape)
-        print("Movimientos por casilla:",t_movimiento.shape)
-        print("Ha atacado:",v_ha_atacado.shape)
-        print("Reserva:",v_reserva.shape)
-        print("suministros:",v_suministros.shape)
-        print("global:",t_global.shape)
-        print("fase:",t_fase.shape)
-        print("legal_encoded:", legal_encoded.shape)
+        etiquetas.append(paso.jugada_indice)
+
+        # Start origen - destino
+        origenes_paso = [accion[2] for accion in paso.acciones_legales]
+        destinos_paso = [accion[3] for accion in paso.acciones_legales]
+        origenes.append(torch.tensor(origenes_paso, dtype=torch.long))
+        destinos.append(torch.tensor(destinos_paso, dtype=torch.long))
+        # End origen - destino
+
+        # print("Definicion de coordenadas normalizadas:",coord_qr.shape)
+        # print("Definicion de tipo de terreno de cada casilla:",v_terreno.shape)
+        # print("Fichas en cada casilla, en cada casilla hasta 5 unidades:",resume_ficha_cada_casilla.shape)
+        # print("Que bando hay en cada casilla (-1,0,1):",bando_por_casilla.shape)
+        # print("Elementos en cada casilla (ciudad, puente, rio,...):",elementos_en_cada_casilla.shape)
+        # print("Zona suministros:",zona_suministros.shape)
+        # print("Zoc enemiga:",zoc_enemiga.shape)
+        # print("Puentes:",t_puentes.shape)
+        # print("Fuerza por casilla:",t_fuerza.shape)
+        # print("Movimientos por casilla:",t_movimiento.shape)
+        # print("Ha atacado:",v_ha_atacado.shape)
+        # print("Reserva:",v_reserva.shape)
+        # print("suministros:",v_suministros.shape)
+        # print("global:",t_global.shape)
+        # print("fase:",t_fase.shape)
+        # print("legal_encoded:", legal_encoded.shape)
 
         # construimos el vector de una tirada
         vector_paso = torch.cat(
@@ -75,8 +88,12 @@ def buildTiradaTensor(dataset,tensorsWarGame):
             ],
             dim=1
         )
-        print("Paso:", vector_paso.shape)
+        # print("Paso:", vector_paso.shape)
         tirada.append([vector_paso,paso.resultado])
-    print("Total Pasos:", len(tirada))
 
-    return tirada, legal_movements
+    print("Total Pasos:", len(tirada))
+    print("Total legal_movements:", len(legal_movements))
+    print("Total origenes:", len(origenes))
+    print("Total destinos:", len(destinos))
+
+    return tirada, legal_movements, origenes, destinos, etiquetas
