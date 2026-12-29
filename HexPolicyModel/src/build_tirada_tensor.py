@@ -89,6 +89,10 @@ def buildTiradaTensor(dataset,tensorsWarGame):
             dim=1
         )
         # print("Paso:", vector_paso.shape)
+        # paso.resultado:
+        # - 1 → la facción que hizo ese paso acabó ganando la campaña.
+        # - 0 → la facción que hizo ese paso acabó perdiendo la campaña.
+        # - null → la campaña no terminó.
         tirada.append([vector_paso,paso.resultado])
 
     print("Total Pasos:", len(tirada))

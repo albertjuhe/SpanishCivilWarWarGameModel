@@ -7,13 +7,12 @@ class CrossAttention(nn.Module):
     # h_hexagons -> las h de los hexagonos
     # queries -> queries que se van a lanzar para el attention
     # dim -> dimension de los datos despues re deducirse
-    def __init__(self, h_hexagons, queries, dim = 64):
+    def __init__(self, dim = 64):
         super(CrossAttention, self).__init__()
         self.dim = dim
         self.k = nn.Linear(dim,dim) # Keys del attention
         self.v = nn.Linear(dim,dim) # Values del attention
         self.q = nn.Linear(dim,dim)
-        self.h_hexagons = h_hexagons
 
     def forward(self, h_hexagonos, query):
         key = self.k(h_hexagonos) # key de cada hexagono - palabra (1571,64)
