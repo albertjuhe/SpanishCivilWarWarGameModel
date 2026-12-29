@@ -20,13 +20,13 @@ def main():
                     tensorsWarGame.requires_grad_(False)
                     tirada, legal_movements, origenes, destinos, etiquetas = buildTiradaTensor(dataset, tensorsWarGame)
 
-                modelo = HexEncoder()
-                output_tirada = modelo(tirada[0][0])
-                print(output_tirada.shape)
+                # modelo = HexEncoder()
+                # output_tirada = modelo(tirada[0][0])
+                # print(output_tirada.shape)
 
-                modelo_legal = ActionEncoder()
-                output_legal_movements = modelo_legal(legal_movements[0])
-                print(output_legal_movements.shape)
+                # modelo_legal = ActionEncoder()
+                # output_legal_movements = modelo_legal(legal_movements[0])
+                # print(output_legal_movements.shape)
 
 if __name__ == "__main__":
     main()
