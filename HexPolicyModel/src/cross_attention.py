@@ -22,8 +22,8 @@ class CrossAttention(nn.Module):
         # Aplicamos cada uno de las queries (jugadas legales) contra cada uno de los hexagonos
         # obteniendo un forma 1571 x N queries, donde el contenido es el score
         # Query = 0 Hexagono =  0 score(0,0)= s1
-        # Query = 0 Hexagono =  0 score(0,1)= s2
-        # Query = 0 Hexagono =  0 score(0,2)= s3 ...
+        # Query = 0 Hexagono =  1 score(0,1)= s2
+        # Query = 0 Hexagono =  2 score(0,2)= s3 ...
         score = torch.matmul(query, key.transpose(0, 1))/ math.sqrt(self.dim) # calculem el score
 
         # Ahora aplicamos softmax para que cada query reparta su atención (sumando 1 - 100%)
