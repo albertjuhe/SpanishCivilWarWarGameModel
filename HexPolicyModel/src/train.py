@@ -7,10 +7,10 @@ from action_encoder import ActionEncoder
 from cross_attention import CrossAttention
 import torch
 from war_model import WarModel
-
+from plot_model import plotModel
 
 def main():
-    EPOCH = 5
+    EPOCH = 70
     DIMENSION_CONTEXTO = 64
     tensorsWarGame = None
     for ruta in Path("../data").iterdir():
@@ -42,7 +42,8 @@ def main():
         + list(cross_attention.parameters())
         + list(model.parameters()), lr=1e-3)
 
-
+    historial_loss = []
+    historial_accuracy = []
     for epoch in range(EPOCH):
         hex_encoder.train()
         action_encoder.train()
@@ -85,7 +86,13 @@ def main():
             optimizer.step()
 
             # print(i, "N:", acciones_legales_codificadas[i].shape[0], "etiqueta:", indices_jugada_real[i],"logits:", logits.shape,"loss:", loss.item())
-        print('Epoch loss / accuracy: ', paso_loss/pasos_usados, accuracy)
+        loss_avg = paso_loss / pasos_usados
+        accuracy_avg = accuracy / pasos_usados
+        print('Epoch {f} loss / accuracy: ', epoch, loss_avg, accuracy_avg)
+        historial_loss.append(loss_avg)
+        historial_accuracy.append(accuracy_avg)
+
+    plotModel(historial_loss, historial_accuracy)
 
 
 
