@@ -44,9 +44,8 @@ def main():
 
         output_paso = hex_encoder(paso)  # (1571, 99)
         output_legal_movements = action_encoder(acciones_legales_codificadas[i])
-        h_hex = hex_encoder(paso)  # (1571, 64)
-        h_origen = h_hex[origenes[i]]  # (N, 64)
-        h_destino = h_hex[destinos[i]]
+        h_origen = output_paso[origenes[i]]  # (N, 64)
+        h_destino = output_paso[destinos[i]]
         input= torch.cat([
             output_legal_movements, # movimentos legals N,64
             cross_attention(output_paso , output_legal_movements), # input es (N, 64) cada query tiene el input de cada hexagono
