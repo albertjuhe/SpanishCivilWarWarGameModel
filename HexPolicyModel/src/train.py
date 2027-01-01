@@ -12,6 +12,7 @@ from plot_model import plotModel
 def main():
     EPOCH = 70
     DIMENSION_CONTEXTO = 64
+    LEARNING_RATE = 1e-3
     tensorsWarGame = None
     for ruta in Path("../data").iterdir():
         if ruta.is_file() and ruta.name == "CAMP_2026-12-28T21-38-16_227034.jsonl":
@@ -31,8 +32,8 @@ def main():
                 # output_legal_movements = action_encoder(acciones_legales_codificadas[0])
                 # print(output_legal_movements.shape)
 
-    hex_encoder = HexEncoder()
-    action_encoder = ActionEncoder()
+    hex_encoder = HexEncoder(feature_input=99, hidden_class=DIMENSION_CONTEXTO, output=DIMENSION_CONTEXTO)
+    action_encoder = ActionEncoder(feature_input=16, hidden_class=DIMENSION_CONTEXTO, output=DIMENSION_CONTEXTO)
     cross_attention = CrossAttention(DIMENSION_CONTEXTO)
     model = WarModel(DIMENSION_CONTEXTO * 4, DIMENSION_CONTEXTO, 1)
     loss_fn = torch.nn.CrossEntropyLoss()
@@ -40,7 +41,7 @@ def main():
         list(hex_encoder.parameters())
         + list(action_encoder.parameters())
         + list(cross_attention.parameters())
-        + list(model.parameters()), lr=1e-3)
+        + list(model.parameters()), lr=LEARNING_RATE)
 
     historial_loss = []
     historial_accuracy = []
