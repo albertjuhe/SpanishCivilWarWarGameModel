@@ -2,7 +2,7 @@
 
 Segundo modelo del proyecto, para campañas completas sobre el mapa de 1.571 hexágonos. Se ha construido desde cero respecto al modelo v1 (archivado en `legacy_modelo_v1/`), incluido el lector del JSONL.
 
-El objetivo final es un agente capaz de jugar una campaña completa. El primer paso es un modelo de imitación (*behavior cloning*): aprende a reproducir las jugadas registradas en campañas jugadas por Albert, y más adelante se podrá pasar a refuerzo (RL).
+El objetivo final es un agente capaz de jugar una campaña completa. El primer paso es un modelo de imitación (*behavior cloning*): aprende a reproducir las jugadas registradas en campañas jugadas por humanos, y más adelante se podrá pasar a refuerzo (RL).
 
 ## Flujo de datos
 
@@ -46,7 +46,7 @@ Los embeddings de `TensorsWarGame` se cargan con `requires_grad_(False)` (congel
 
 ## Arquitectura
 
-`H = 64` (de momento, elegido random probar 64 y 128).
+`H = 64` (de momento; más adelante se puede probar 128).
 
 1. `HexEncoder`: `(1571, 99) → (1571, 64)`, un vector `h_hex` por hexágono.
 2. `ActionEncoder`: `(N, 16) → (N, 64)`, una query `q` por acción legal.
@@ -192,7 +192,7 @@ En inferencia no hay etiqueta: se aplica `argmax(logits)` para elegir la acción
 
 ## Entrenamiento actual
 
-- Campaña: `data/CAMP_2026-12-28T21-38-16_227034.jsonl` (504 pasos, 17 rondas, ganó `REPUBLICAN`, Albert como República).
+- Campaña: `data/CAMP_2026-12-28T21-38-16_227034.jsonl` (504 pasos, 17 rondas, ganó `REPUBLICAN`).
 - 468 pasos válidos (`indices_jugada_real >= 0` y `N > 0`); 36 pasos tienen `-1` porque usan tipos aún no mapeados (`AVANZAR`, `COMBATE_NAVAL`, `PUENTE`, `EMBARCAR`, `DESEMBARCAR`, `PUENTE_AEREO`, `FORTIFICAR`, `TRANSPORTE_AEREO`).
 - Bucle: una muestra = un paso; `optimizer.zero_grad()` por paso; `CrossEntropyLoss(logits.unsqueeze(0), [indice])`.
 - Se entrena con `Adam(lr=1e-3)` sobre `HexEncoder`, `ActionEncoder`, `CrossAttention` y scorer.
