@@ -5,11 +5,11 @@ def buildTiradaTensor(dataset,tensorsWarGame):
     coord_qr = tensorsWarGame.tensorCoordNormalize(dataset[0].coord_qr_norm)
     total_casillas = dataset[0].hex_count
 
-    tirada = []
-    legal_movements = []
+    estados_pasos = []
+    acciones_legales_codificadas = []
     origenes = []
     destinos = []
-    etiquetas = []
+    indices_jugada_real = []
     for paso in dataset[0].pasos:
         v_terreno, resume_ficha_cada_casilla,v_ha_atacado, v_reserva, v_suministros = tensorsWarGame.tensorTerrenoFicha(dataset[0].coord_qr_norm, dataset[0].id_terreno,paso.ids_ficha,paso.existe_ficha,paso.fichas)
 
@@ -36,12 +36,12 @@ def buildTiradaTensor(dataset,tensorsWarGame):
             acciones_paso.append(legal_encoded)
 
         if acciones_paso:
-            legal_movements.append(torch.stack(acciones_paso))  # (N, 16)
+            acciones_legales_codificadas.append(torch.stack(acciones_paso))  # (N, 16)
         else:
-            legal_movements.append(torch.zeros((0, 16)))
+            acciones_legales_codificadas.append(torch.zeros((0, 16)))
         # End posibles movimientos legales
 
-        etiquetas.append(paso.jugada_indice)
+        indices_jugada_real.append(paso.jugada_indice)
 
         # Start origen - destino
         origenes_paso = [accion[2] for accion in paso.acciones_legales]
@@ -67,7 +67,7 @@ def buildTiradaTensor(dataset,tensorsWarGame):
         # print("fase:",t_fase.shape)
         # print("legal_encoded:", legal_encoded.shape)
 
-        # construimos el vector de una tirada
+        # construimos el vector de estado del paso
         vector_paso = torch.cat(
             [
                 coord_qr,
@@ -89,11 +89,15 @@ def buildTiradaTensor(dataset,tensorsWarGame):
             dim=1
         )
         # print("Paso:", vector_paso.shape)
-        tirada.append([vector_paso,paso.resultado])
+        # paso.resultado:
+        # - 1 → la facción que hizo ese paso acabó ganando la campaña.
+        # - 0 → la facción que hizo ese paso acabó perdiendo la campaña.
+        # - null → la campaña no terminó.
+        estados_pasos.append([vector_paso,paso.resultado])
 
-    print("Total Pasos:", len(tirada))
-    print("Total legal_movements:", len(legal_movements))
+    print("Total Pasos:", len(estados_pasos))
+    print("Total acciones legales codificadas:", len(acciones_legales_codificadas))
     print("Total origenes:", len(origenes))
     print("Total destinos:", len(destinos))
 
-    return tirada, legal_movements, origenes, destinos, etiquetas
+    return estados_pasos, acciones_legales_codificadas, origenes, destinos, indices_jugada_real
