@@ -13,7 +13,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
 def main():
-    EPOCH = 70
+    EPOCH = 200
     DIMENSION_CONTEXTO = 64
     LEARNING_RATE = 1e-3
     tensorsWarGame = None
@@ -85,7 +85,7 @@ def main():
 
         loss_avg = paso_loss / pasos_usados
         accuracy_avg = accuracy / pasos_usados
-        print('Epoch {f} loss / accuracy: ', epoch, loss_avg, accuracy_avg)
+        print(f'Epoch {epoch} loss / accuracy: ', epoch, loss_avg, accuracy_avg)
         historial_loss.append(loss_avg)
         historial_accuracy.append(accuracy_avg)
 

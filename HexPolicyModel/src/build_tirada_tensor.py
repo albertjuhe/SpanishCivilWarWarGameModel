@@ -95,9 +95,9 @@ def buildTiradaTensor(dataset,tensorsWarGame):
         # - null → la campaña no terminó.
         estados_pasos.append([vector_paso,paso.resultado])
 
-    print("Total Pasos:", len(estados_pasos))
-    print("Total acciones legales codificadas:", len(acciones_legales_codificadas))
-    print("Total origenes:", len(origenes))
-    print("Total destinos:", len(destinos))
+    # print("Total Pasos:", len(estados_pasos))
+    # print("Total acciones legales codificadas:", len(acciones_legales_codificadas))
+    # print("Total origenes:", len(origenes))
+    # print("Total destinos:", len(destinos))
 
     return estados_pasos, acciones_legales_codificadas, origenes, destinos, indices_jugada_real
